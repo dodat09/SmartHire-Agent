@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@300;400;500;600;700;800&family=Open+Sans:wght@300;400;500;600;700;800&family=Roboto:wght@300;400;500;700;900&display=swap');
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --primary: #00b14f;
+    --primary-hover: #009643;
+    --primary-light: #e6f7ef;
+    --secondary: #2563eb;
+    --dark-slate: #0f172a;
+    --border-color: #e2e8f0;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+  }
+}
+
+body {
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+/* Ensure inputs and textareas in CV Paper inherit font-family and line-height */
+#cv-paper-canvas,
+#cv-paper-canvas * {
+  font-family: inherit;
+}
+#cv-paper-canvas input,
+#cv-paper-canvas textarea {
+  font-family: inherit !important;
+}
+
+@media print {
+  body {
+    background: white !important;
+  }
+  header, aside, .no-print, .fixed, .sticky {
+    display: none !important;
+  }
+  #cv-paper-canvas {
+    box-shadow: none !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 20mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+}

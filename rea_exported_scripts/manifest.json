@@ -1,0 +1,911 @@
+{
+  "capture_path": "d:/Do An/topcv_clean_capture.json",
+  "capture_sha256": "babe8d365491a4e2ebd61159d70bf0fe472622f037a983f53d82b32b607d956e",
+  "capture_kind": "page-inspection",
+  "source_evidence_id": "ev_92783174100e5a698fcac3c3b5ff672a12ef1f05bc68e545f6b170681036cde7",
+  "capture_completeness": {
+    "status": "policy_filtered",
+    "conditions": [
+      "attach_limited",
+      "policy_filtered"
+    ],
+    "policy_filtered_sections": [
+      "accessibility",
+      "console_text",
+      "dom",
+      "frames",
+      "metadata",
+      "resources",
+      "scripts",
+      "storage_keys",
+      "websocket_shapes"
+    ],
+    "attach_limited_sections": [
+      "console_events",
+      "metadata",
+      "network_requests",
+      "websocket_connections",
+      "websocket_frames"
+    ],
+    "truncated_sections": [],
+    "unavailable_sections": [],
+    "excluded": [
+      {
+        "section": "accessibility",
+        "reason": "not_approved",
+        "count": 1248
+      },
+      {
+        "section": "console_text",
+        "reason": "not_approved",
+        "count": null
+      },
+      {
+        "section": "dom",
+        "reason": "unsupported_url",
+        "count": 1
+      },
+      {
+        "section": "frames",
+        "reason": "unsupported_url",
+        "count": 1
+      },
+      {
+        "section": "metadata",
+        "reason": "disallowed_origin",
+        "count": 191
+      },
+      {
+        "section": "metadata",
+        "reason": "unsupported_url",
+        "count": 14
+      },
+      {
+        "section": "resources",
+        "reason": "disallowed_origin",
+        "count": 76
+      },
+      {
+        "section": "scripts",
+        "reason": "disallowed_origin",
+        "count": 54
+      },
+      {
+        "section": "scripts",
+        "reason": "unattributed_origin",
+        "count": 39
+      },
+      {
+        "section": "storage_keys",
+        "reason": "not_approved",
+        "count": null
+      },
+      {
+        "section": "websocket_shapes",
+        "reason": "not_approved",
+        "count": null
+      }
+    ],
+    "dropped_events": {
+      "scripts": 0,
+      "network_requests": 0,
+      "console_events": 0,
+      "websocket_connections": 0,
+      "websocket_frames": 0,
+      "webmcp_tools": 0,
+      "timeline_events": 0,
+      "total": 0
+    }
+  },
+  "output_directory": "D:\\Do An\\rea_exported_scripts",
+  "analysis_input": {
+    "input_path": "D:\\Do An\\rea_exported_scripts\\files",
+    "format": "directory"
+  },
+  "scripts": [
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_109124848dc38cb0e3d5d0d6e52fb898807ffc89b7120135c9d909586c0dd15d",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/v3/js/perfect-scrollbar.min.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/v3/js/perfect-scrollbar.min.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "9b237657ba86b4f520dcbe7af367b6b566b07e66385258442fd219a80d58629e",
+        "bytes": 18034,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_115b09fc4bbe432aaccf4bee4215e9c4b9d2b9f86ba0013608fbec9818410371",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/topcvgtg/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-2-a7d0ab1faeb36100946992974ac0d221c411e29693a34702dcba48def810c842.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "f31c3872cea385b3e644c6eaf8b0a80c45ebba949135450272c1a2bed242afc8",
+        "bytes": 905960,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_147234d7c29c14dba31767a7f9ac3a244f2665f695358ad5fc3f9c2dd99d36f7",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-3-0e49e52cdc4f4d3156a5850a8288a322081d64f6b2974d67a8a9c5c720303f67.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "8c4746686d69fe8b8bf9d554851b55ec32a965c8c752e571e2175114f6956da3",
+        "bytes": 3268,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_1c172cf53baa03a03485fa943602e1ae0e2a40e846827e7b5dd0d9bde301c105",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/js/error-tracking.js?v=2.0.0",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-4-577cec5eb6d5f9efd9f5bdcf64888951a253301c4ff4b944d5386644dc95fe1b.js",
+        "layout": "isolated",
+        "layout_reason": "URL query, fragment, or credentials cannot select a canonical local module.",
+        "sha256": "549b9212236d4dd407a48068ab7771181a9a2eb81d68575b52a9f71827d9cb0c",
+        "bytes": 663,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_1d04e4440ef2e06e92af2899d51f01fef3f936fae332df98ca26ee33ee1f8592",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/v3/js/vue.min.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/v3/js/vue.min.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "b17d87c551418eac330479a60c736e367d04317b383c0b4e507c3f40de20dacb",
+        "bytes": 76004,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_31dd11e94f52928847ad3e6d3cef45a99c8c3b7efae1ebff55de1513e084c205",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-6-804d96cb19c01e29452b82989aa30a39166292924ea2459edf8305c1076958ad.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "3df2e750f236cb9651d05ac04979ffd241ee0ff0e79b566c62492f42ab3c8e2c",
+        "bytes": 3609,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_36fde5f5a404576968d5d7fde92e65573bac227bf81b2400f259dc33c93d1171",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-7-d7319f5f5accc6b186e9fddf0b2c57e3fdbc4a136ea3ced436fccd0c8f6b36e9.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "a6a5b3d4ea7f94628f7c0abdab49050578ff32d6f6012e503e35bd26a310e53e",
+        "bytes": 652,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_5177026129a12698368f05389363d87b5b7e3caff5d8ba29994a62d4e2174c0c",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-8-943b6917b84237e4eb6d5894b5ffc3c2b6300dd71ef1f6a79a10bdd3590b06d2.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "bf002e32e4812f49161c8b2d969932460ba159ac8775ba7d1b870dab133b5684",
+        "bytes": 340,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_530cd8d8217413d214895556607e98b4b90a536735a7243e14e1c43d0a3bf40a",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/v3/js/jobs.js?v=3.0.7",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-9-686b847ae4a8c893d0276040b8ed714113942c020bf9f14303c5798076b7b4e4.js",
+        "layout": "isolated",
+        "layout_reason": "URL query, fragment, or credentials cannot select a canonical local module.",
+        "sha256": "4de2f264c40e267c9c2fbb76d9f4957cb752496c6627ad010c2ab68369cf44e5",
+        "bytes": 18765,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_5cfdf904fcbc8a647d955040c7db6c0cb86909835bdc10dd74336574236da96a",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-10-ec6423ed8169aa04856dab3592f1a91263e9206fac94f421e14881f19f75d0cc.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "ef3e83f01314260bf02d47007185ca998889f41f2298c9d3a6cb481845c19ca9",
+        "bytes": 339,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_5dceee9ffa6fae15c3244c85bbb8256ceb95de562a8e060109b2a16f8cb2b7c8",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/js/bootstrap-datepicker/js/bootstrap-datepicker.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/js/bootstrap-datepicker/js/bootstrap-datepicker.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "248043456441d27ebbb2332eb13cb8c59f4bd3d57c048345d2777f51450e8b8f",
+        "bytes": 57898,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_5de08aeb352d04fab68b6a67a4e6675ed0cdda7c41ddf5dc7e791c1712b72403",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/cdn-cgi/challenge-platform/scripts/precursor/main.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/cdn-cgi/challenge-platform/scripts/precursor/main.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "cca5c36a41eb36ab8760f2f1b1b8311ca4a3f240b2ed4594b6bfc7dffdc5ef72",
+        "bytes": 44511,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_631812104009af7d0d698e63f29633f9e0a82e7cfe92bb31d08bcec92ba7f696",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/topcvgtg/BFALeHrggg0wOnmI_2z-ysqAuHiNB-PgfO-sZJLLHuBJ4CiB",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-13-7093d8423a53bd6f89fd46c29076d4e1de50b5929fa07a859849dd3cc611e96f.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "4bb63b0510ffbc8a5c0898fe2d27ba1c3a11e4b807a7243d78bd81daa89c3142",
+        "bytes": 537735,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_6553be9fe185aa7f0205238b1077ed9790760a9504d48e609e5873fc56fc1a44",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-14-0031a23f256b9116ce132e2fb7a6ddb45da157c9725054131b50fa9c98ca0e08.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "1f617428460731fd30f9717496ae08d4134cd157a80f7c9172e106fee8d7ebcd",
+        "bytes": 714,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_6806b2575fa9083965fe1725acfe05969fa79a30803a176a024f573836421f13",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/v3/js/common.js?v=2.0.2",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-15-b848d92cd351f78e6c08857cd7985c4ecd7f8a8e3d8ac3323c3115c422d54715.js",
+        "layout": "isolated",
+        "layout_reason": "URL query, fragment, or credentials cannot select a canonical local module.",
+        "sha256": "e41c1510fac8a2553dabfba3901253050c0adfad24cfbbd5e76ea13c3486c66e",
+        "bytes": 251,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_789fceebee3ea40784bb74554cf30a88e97b842469752505d5efc8c72e48d9da",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-16-1a62a6f9d87a0e2a0f1bc1963dd3464a86ff39efa59b024176213f2cfbf5e740.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "64e67f3ed0804eb4a7566a6a5ae9bb72cd29a70b95d9f08f8b76e6b0fba751c6",
+        "bytes": 753,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_7f058f02624a47837bb5d4c3b909144073d138db11067c2450dbe0b2e1a77bff",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-17-c3bbe143ad469100625a959c87a38ebab111b57d71eb9939662db0821009d1d9.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "97bdd9d335566a0daae051f5b4eed54a79147e50cd7a9a29dbef3eac0b65ae6d",
+        "bytes": 4113,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_80fb2ea3e5daf4feee255a1f760a6df3707a4c56dfd47374207572492ec7a798",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-18-d611992d1fbd8a9d8cf2b5d7af1efbfe2c4368d27878e915cb4e3d375cdd317d.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "00a00cf5d3aa40e5b863fa23d646f8da465253418cf47e7821767b8596d712fe",
+        "bytes": 38922,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_81f0a6c5a1c93ca541813c2ab09f32ec48c363399ab768c0f9f89e67f92622d6",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-19-6a55c05e8f5870c089a2f98b9ca4821fc9958a48e0e037f1077506ee8fe909a7.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "44a1facc903fc190e033e16ae1bce91e837af1cfdd3a8da4769bf4b3775a6b89",
+        "bytes": 203696,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_89967c89be8518bbf113045ea2b50059aefd532a3bddfca8a1617cf81813ed52",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-20-fd0dcbb67aa60d560fb732d0975e1fcb89fcc5ea7f92f09aa494ddd0439bcdb3.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "072344dd543dcdeb144cc69040d07d0acc4da5eee102673c835262ec0289e161",
+        "bytes": 202,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_96fb54e56cf9f38601886e8cd5584c96209c6593fccc3e0e7b2fae5cdafd0dd6",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-21-ae867075acb5f83b1219381e08d37f04ae3fb61e34a0f58b76f428e4fa4dce39.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "91a8708820a1e2de4426ac9efbb82ab2256d6736d9ba3089db48e0aa7287d434",
+        "bytes": 201,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_a4c1a6064bf034473f49fa94321269a946eb18df75a72c1f3395e2e24970b009",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/topcvgtg/BFALeHrghHdbMXOOmReKyquHuHiNB-PgfO-sZJLLHuBJ4CiB",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-22-a6f8f4843f15b2aaa158bf61691fcc3a20d18a6c03a95f89824abe33f4075475.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "9a62d3c3b169ca65094340ef10d7440d45419c870869c16f21e0f9a2212772b3",
+        "bytes": 648084,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_af2b2ed8710567355d0cff3b4f5ac80f43964a78c241939f1e3e15cd80bed10e",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/js/jquery.cookie.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/js/jquery.cookie.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "5dcc1f650548dab92380f10aee2a8c4c878ece063b5d4201c1205b3a343f9a8b",
+        "bytes": 3128,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_b4d1e5753584f84df7e9c3c1ca45c0bb0e11799883cdddfa5d4bf7e5cca0a5c0",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-24-334c3298bd23c9b33cb42fd07774285a63df5c15a8b1a8ec9047237dad88a039.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "a040eaf79c40d417d0d47e9e41f94d28f4d680b08d52b9e0aa9ee9869a64704e",
+        "bytes": 981,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_b55aa303c508f0311f6bddb415800c55ebc4ac5d81d4990338160c4f6a00cf5e",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-25-1f9bccd09b59fd58b288ff04c9a2cd1839af556bcbeab0409bc8535d6a6b0902.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "cafe7ba75b4d384a5d826f9e43bc31c2be0f76dc611c5a2c13f5afefa1203ac1",
+        "bytes": 1694,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_b6ec7ce129167504d234a3cbe3c0fca567092f5162e031379cbf10eff8629347",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-26-5e9e88e041cdc4865cd6e0c131ddc44d28e1441e7456517af6f4e7d9e4301fdb.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "c5584c4ee268b4c7e0efd07bca1138d438941e6f620f44c7a5fb66d9a0171102",
+        "bytes": 479,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_c79c9f1962b59b020c1e78580b537d28d44c6e5333ebe7e613d3cc3603bca660",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/v3/js/jquery-ui.min.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/v3/js/jquery-ui.min.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "3741af13021dc330d547ee30b63887f16a7e96adfa207fb1601bf31812f9d992",
+        "bytes": 32162,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_cd08f13f3c873cedff462aa47264d5064a06415dcbcd9f50c1d35f6130d29321",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-28-b82a2201aa9601bf9cdf0c00304a989da73888891826caba9bd546fc627ddaae.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "ab863d2527a9f1ddfc9deb6ed9a2fd47ddb7bfd093c989dfc429bc3db011f6db",
+        "bytes": 1598,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_d44c0e9cb9709051563e96ffed08edcb496e171e0e201ea3b13783500ec353d4",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/js/jquery.form.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/js/jquery.form.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "23fc25133ed072cdf7dae575213067b1da3c6843b2a0e489c8b7fc984c60ce6b",
+        "bytes": 43811,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_d6417d90c7f03c3420aab409f0dde9a21a0ccacfb940d5d8f66e575400bbb915",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-30-3f80c457515b7321cf99debb39055b49f0de9c5df9bff6ec456d7f1f203a863d.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "803a68c40e1d21631f574abb4add120a7e3e47ec90da75a23cd5482a8a520306",
+        "bytes": 2277,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_dbbb533ccb77b116235fb85aa746c7d03ff6227371d8441bd4ac690ed569e8b5",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/v2/plugins/switchery/switchery.min.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/v2/plugins/switchery/switchery.min.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "07fe3a3658e5426fb3a6535cd5e8d81dfb12ba0130fb01fc0dcd5b9136f13e46",
+        "bytes": 24437,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_e119d9defcd053dc3abc17e40fccc089762a51b90b9d8249fe0dbe6344ed678c",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-32-bf44606edca44526b29fd4135034c218608dda7ea774f2e54a26d04c99a6aada.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "c1cac2c8a6758a3ba9bd1a86fa229f06ec8b2e1fd0f6d9c6fe44a74cc75c2460",
+        "bytes": 841,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_f177f125dc4df0dab3834a5fb4ae431a566e3439e10013e4baea79df1fdab7c2",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-33-a27e4558fcb7a086d077189e1c259dba68e3d64102882e38c79cf1da3d29b6ec.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "02ea45a68883ac3e1502f17c86eb1f0983a2a3997fc4c7b890c9cbf01b691764",
+        "bytes": 7444,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_f8cc8aa29cd88baa2fac6cb31bc61f5fb27c5df39844295723571f2882b3a318",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": "https://www.topcv.vn/v3/js/toastr.js.map"
+      },
+      "url": "https://www.topcv.vn/v3/js/toastr.min.js",
+      "content": {
+        "state": "exported",
+        "relative_path": "origins/efab233819d179f275018c3ec4ad0309bcd6d70d4fada09cce9f54e578ce3999/v3/js/toastr.min.js",
+        "layout": "url-path",
+        "layout_reason": null,
+        "sha256": "ddb96c25de07962ffbc0243e6e68177ce74aee9fd950cb4f5d8d3c8e6c524a09",
+        "bytes": 5537,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_f9547f65f4b5a14bb74b5a47ee11ee9489897473cf477fd817c076ecb0117df4",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-35-f508828e7673f5b86d45ed605009754d948b7a3618db0649c5b7b821d9bc80e1.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "86252c7dcb120beccc6bbd6d18d758474cb664f09d9fb14845a1b8d4ec407c19",
+        "bytes": 10755,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    },
+    {
+      "source": {
+        "kind": "page-script",
+        "script_key": "scr_fb3d8c845271273aeb64894e049aad7261d5ae2034ac46f658b0543d2bf2738a",
+        "frame_id": "CD54209363CB9E784BF8898B06BFADE4",
+        "is_module": false,
+        "language": "JavaScript",
+        "source_map_url": null
+      },
+      "url": "https://www.topcv.vn/",
+      "content": {
+        "state": "exported",
+        "relative_path": "isolated/source-36-97e4a189d1fa7125a1fc87c08d4567cccc7f27d0bd6eab9d3ea04224c2171bff.js",
+        "layout": "isolated",
+        "layout_reason": "URL path is not an ordinary portable JavaScript module path.",
+        "sha256": "675f07e95775c648e57b8c06400dc2aba1c6f2ddf7ee079f3914c1816b0a42b0",
+        "bytes": 1135,
+        "media_type": "text/javascript",
+        "redacted": null,
+        "representation": "debugger-source-utf8"
+      }
+    }
+  ],
+  "limitations": [
+    "Observation starts when REA attaches; prior network and console activity is unavailable.",
+    "Raw network headers, bodies, cookies, storage values, console objects, and WebSocket payloads are never retained; explicitly requested primitive console text is retained verbatim, while payload captures retain value-free shapes.",
+    "Source maps are reported only as declarative URLs and are not fetched.",
+    "URL-less scripts and console events without an allowed source URL are excluded because their origin cannot be proven.",
+    "CDP discovery omitted the target attachment state; attached is reported as unknown.",
+    "Only script bytes retained in this capture are exported. Sources are not refetched or executed, and a response or Debugger source does not prove execution.",
+    "Ordinary unambiguous URL paths preserve relative module layouts by origin, including case-distinct spellings. Query variants, exact path collisions, file/directory prefixes, inline sources, and unrepresentable paths are isolated. A case-distinct pair is isolated only when the destination filesystem cannot store both spellings; the record names that pair. Browser module relationships of isolated paths remain unknown.",
+    "Local JavaScript analysis does not implement browser import maps, root-relative URL resolution, remote URL loading, or browser runtime behavior. It may strip import queries and fragments; isolated variants are not canonical targets.",
+    "Source-map declarations are retained as metadata. No source maps or missing dependencies are fetched or reconstructed.",
+    "Scenario response bytes preserve the output of Playwright's Response.body() API; any source-body provenance caveat from the capture is retained in this manifest. Debugger sources are the exposed text encoded as UTF-8. Redacted bytes are exported exactly as retained, and may no longer parse as JavaScript."
+  ]
+}

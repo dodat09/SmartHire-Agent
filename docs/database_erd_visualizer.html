@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entity-Relationship Diagram (ERD) - Database Schema</title>
+  <style>
+    :root {
+      --bg-color: #ffffff;
+      --grid-line: #edf2f7;
+      --card-bg: #ffffff;
+      --card-border: #94a3b8;
+      --card-border-active: #2563eb;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-type: #475569;
+      --line-color: #475569;
+      --line-highlight: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
+      user-select: none;
+    }
+
+    /* Top Floating Toolbar */
+    #toolbar {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(8px);
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 16px;
+      z-index: 1000;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+
+    #toolbar.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -25px);
+    }
+
+    .tool-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 12px;
+      border-right: 1px solid #cbd5e1;
+    }
+
+    .tool-title span.tag {
+      font-size: 10px;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      border: 1px solid #cbd5e1;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      background: #f8fafc;
+      border-color: #475569;
+      color: #0f172a;
+    }
+
+    button.primary {
+      background: #1e293b;
+      border-color: #1e293b;
+      color: #ffffff;
+    }
+
+    button.primary:hover {
+      background: #0f172a;
+    }
+
+    button.camera-btn {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    button.camera-btn:hover {
+      background: #0369a1;
+    }
+
+    #showToolbarBtn {
+      position: fixed;
+      top: 14px;
+      right: 20px;
+      background: #1e293b;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      display: none;
+      z-index: 1001;
+    }
+
+    /* Diagram Canvas Viewport */
+    #viewport {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      cursor: grab;
+      position: relative;
+      background-color: var(--bg-color);
+      /* Grid paper lines chuẩn IDE (DBeaver / DataGrip / draw.io) */
+      background-image: 
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 20px 20px;
+      background-position: -1px -1px;
+    }
+
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    #canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      width: 3200px;
+      height: 2200px;
+    }
+
+    /* Column Group Banners (Tùy chọn ẩn hiện chuẩn học thuật) */
+    .domain-column-banner {
+      position: absolute;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+      z-index: 5;
+    }
+
+    /* SVG Connections (z-index 30 để không bao giờ bị bảng che) */
+    svg.connections {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Authentic IDE Table Card (DBeaver / DataGrip Style) */
+    .erd-table {
+      position: absolute;
+      width: 285px;
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      z-index: 20;
+      overflow: hidden;
+      transition: box-shadow 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+
+    .erd-table:hover {
+      border-color: var(--card-border-active) !important;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2) !important;
+      z-index: 40;
+    }
+
+    .erd-table.dimmed {
+      opacity: 0.2;
+    }
+
+    /* Table Header (Phong cách DBeaver chuẩn) */
+    .table-header {
+      padding: 6px 10px;
+      background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .table-title-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .table-title {
+      font-family: Consolas, "SFMono-Regular", Menlo, Courier, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+    }
+
+    .table-type-badge {
+      font-size: 10px;
+      font-weight: 600;
+      color: #64748b;
+      font-family: sans-serif;
+    }
+
+    /* Table Rows */
+    .table-body {
+      background: #ffffff;
+      padding: 2px 0;
+      font-size: 11px;
+    }
+
+    .col-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3.5px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.1s;
+    }
+
+    .col-row:last-child {
+      border-bottom: none;
+    }
+
+    .col-row:hover {
+      background: #f8fafc;
+    }
+
+    .col-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    /* DBeaver IDE Standard Icons (SVG) */
+    .ide-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .col-name {
+      font-family: Consolas, "SFMono-Regular", Menlo, Courier, monospace;
+      font-size: 11px;
+      color: #0f172a;
+    }
+
+    .col-name.pk-col {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .col-type {
+      font-family: Consolas, "SFMono-Regular", Menlo, Courier, monospace;
+      color: var(--text-type);
+      font-size: 10.5px;
+      font-weight: 500;
+      text-align: right;
+    }
+
+    /* Connector Paths */
+    path.connector {
+      fill: none;
+      stroke: var(--line-color);
+      stroke-width: 1.6;
+      stroke-linecap: square;
+      stroke-linejoin: round;
+      transition: stroke 0.15s, stroke-width 0.15s, opacity 0.15s;
+    }
+
+    path.connector.highlight {
+      stroke: var(--line-highlight) !important;
+      stroke-width: 2.8 !important;
+    }
+
+    path.connector.dimmed {
+      opacity: 0.1;
+    }
+
+    /* Relation Labels */
+    text.rel-label {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      fill: #1e293b;
+      paint-order: stroke;
+      stroke: #ffffff;
+      stroke-width: 3.5px;
+      stroke-linecap: butt;
+      stroke-linejoin: miter;
+    }
+
+    text.rel-label.highlight {
+      fill: #0284c7;
+      font-weight: 800;
+    }
+
+    /* Bottom Info Banner */
+    #footerHint {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.98);
+      border: 1px solid #cbd5e1;
+      padding: 5px 16px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: #475569;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #footerHint strong {
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLOATING TOOLBAR -->
+  <div id="toolbar">
+    <div class="tool-title">
+      <span>Database ER Diagram</span>
+      <span class="tag">IDE Native Style</span>
+    </div>
+
+    <div class="btn-group">
+      <button onclick="zoomIn()">Zoom In (+)</button>
+      <button onclick="zoomOut()">Zoom Out (-)</button>
+      <button onclick="fitToScreen()">Fit Screen</button>
+      <button onclick="resetView()">Reset</button>
+    </div>
+
+    <div class="btn-group">
+      <button onclick="toggleBanners()" id="bannerToggleBtn">Ẩn Tiêu Đề Cột</button>
+      <button class="camera-btn" onclick="enterScreenshotMode()">Chế độ Chụp Báo Cáo (Clean)</button>
+      <button class="primary" onclick="window.print()">Xuất PDF (Print)</button>
+    </div>
+  </div>
+
+  <button id="showToolbarBtn" onclick="exitScreenshotMode()">Hiện lại thanh công cụ (ESC)</button>
+
+  <div id="viewport">
+    <div id="canvas">
+
+      <!-- ======================================================== -->
+      <!-- TOP COLUMN DOMAIN BANNERS (HỌC THUẬT, KHÔNG EMOJI)      -->
+      <!-- ======================================================== -->
+      <div class="domain-column-banner" id="banner_col1" style="left: 60px; top: 25px; width: 285px;">
+        <span>MODULE 1: USERS & PROFILES</span>
+        <span style="color:#64748b;">[Schema]</span>
+      </div>
+
+      <div class="domain-column-banner" id="banner_col2" style="left: 420px; top: 25px; width: 285px;">
+        <span>MODULE 2: RESUMES & CV BUILDER</span>
+        <span style="color:#64748b;">[Schema]</span>
+      </div>
+
+      <div class="domain-column-banner" id="banner_col3" style="left: 780px; top: 25px; width: 285px;">
+        <span>MODULE 3: COMPANIES & JOBS</span>
+        <span style="color:#64748b;">[Schema]</span>
+      </div>
+
+      <div class="domain-column-banner" id="banner_col4" style="left: 1140px; top: 25px; width: 285px;">
+        <span>MODULE 4: APPLICATIONS & MATCHING</span>
+        <span style="color:#64748b;">[Schema]</span>
+      </div>
+
+      <div class="domain-column-banner" id="banner_col5" style="left: 1500px; top: 25px; width: 285px;">
+        <span>MODULE 5: INTERVIEW & KNOWLEDGE</span>
+        <span style="color:#64748b;">[Schema]</span>
+      </div>
+
+      <!-- SVG CONNECTORS -->
+      <svg class="connections" id="svgConnections">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569" />
+          </marker>
+          <marker id="arrowHighlight" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+          </marker>
+        </defs>
+      </svg>
+
+      <!-- SVG ICONS DEFINITIONS EMBEDDED IN CODE -->
+      <!-- Table Icon: 
+           <svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg>
+           
+           Gold Key (PK):
+           <svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg>
+           
+           Blue Link (FK):
+           <svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg>
+           
+           Dot (Regular column):
+           <svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg>
+      -->
+
+      <!-- ======================================================== -->
+      <!-- CỘT 1: ĐỊNH DANH & HỒ SƠ                                -->
+      <!-- ======================================================== -->
+
+      <!-- Table: users -->
+      <div class="erd-table" id="tbl_users" style="left: 60px; top: 80px;" data-table="users">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">users</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">email</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">password_hash</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">full_name</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">role</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">phone</span></span><span class="col-type">varchar(20)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">district_hanoi</span></span><span class="col-type">varchar(100)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_active</span></span><span class="col-type">boolean</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">created_at</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- Table: candidate_profiles -->
+      <div class="erd-table" id="tbl_candidate_profiles" style="left: 60px; top: 410px;" data-table="candidate_profiles">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">candidate_profiles</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">user_id</span></span><span class="col-type">uuid [PK, FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">headline_title</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">current_level</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">years_of_experience</span></span><span class="col-type">float</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">skills</span></span><span class="col-type">jsonb</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">preferred_districts</span></span><span class="col-type">varchar[]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">desired_salary_min</span></span><span class="col-type">integer</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">desired_work_modes</span></span><span class="col-type">varchar[]</span></div>
+        </div>
+      </div>
+
+      <!-- Table: notifications -->
+      <div class="erd-table" id="tbl_notifications" style="left: 60px; top: 710px;" data-table="notifications">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">notifications</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">user_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">title</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">content</span></span><span class="col-type">text</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_read</span></span><span class="col-type">boolean</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">created_at</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- CỘT 2: CV & ĐỘNG CƠ BUILDER                             -->
+      <!-- ======================================================== -->
+
+      <!-- Table: resumes -->
+      <div class="erd-table" id="tbl_resumes" style="left: 420px; top: 80px;" data-table="resumes">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">resumes</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">candidate_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">file_name</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">parsed_json</span></span><span class="col-type">jsonb</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">normalized_skills</span></span><span class="col-type">jsonb</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_primary</span></span><span class="col-type">boolean</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_tampered</span></span><span class="col-type">boolean</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">risk_score</span></span><span class="col-type">float</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">cv_skills_embedding</span></span><span class="col-type">float[]</span></div>
+        </div>
+      </div>
+
+      <!-- Table: cv_builder_documents -->
+      <div class="erd-table" id="tbl_cv_builder_documents" style="left: 420px; top: 430px;" data-table="cv_builder_documents">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">cv_builder_documents</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">candidate_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">linked_resume_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">title</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">template_code</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">theme_color_hex</span></span><span class="col-type">varchar(7)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">content_json</span></span><span class="col-type">jsonb</span></div>
+        </div>
+      </div>
+
+      <!-- Table: cv_templates -->
+      <div class="erd-table" id="tbl_cv_templates" style="left: 420px; top: 720px;" data-table="cv_templates">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">cv_templates</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">name</span></span><span class="col-type">varchar(100)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">template_code</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">thumbnail_url</span></span><span class="col-type">varchar(500)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_active</span></span><span class="col-type">boolean</span></div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- CỘT 3: DOANH NGHIỆP & TIN ĐĂNG                          -->
+      <!-- ======================================================== -->
+
+      <!-- Table: companies -->
+      <div class="erd-table" id="tbl_companies" style="left: 780px; top: 80px;" data-table="companies">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">companies</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">recruiter_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">name</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">tax_code</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">district_hanoi</span></span><span class="col-type">varchar(100)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">address_detail</span></span><span class="col-type">text</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_verified</span></span><span class="col-type">boolean</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">created_at</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- Table: recruitment_campaigns -->
+      <div class="erd-table" id="tbl_recruitment_campaigns" style="left: 780px; top: 380px;" data-table="recruitment_campaigns">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">recruitment_campaigns</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">company_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">recruiter_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">name</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">status</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">start_date</span></span><span class="col-type">timestamp</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">end_date</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- Table: jobs -->
+      <div class="erd-table" id="tbl_jobs" style="left: 780px; top: 640px;" data-table="jobs">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">jobs</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">company_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">campaign_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">title</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">level</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">work_mode</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">district_hanoi</span></span><span class="col-type">varchar(100)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">salary_min</span></span><span class="col-type">integer</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">salary_max</span></span><span class="col-type">integer</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">must_have_skills</span></span><span class="col-type">jsonb</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">deadline_at</span></span><span class="col-type">timestamp</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">status</span></span><span class="col-type">varchar(50)</span></div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- CỘT 4: ỨNG TUYỂN & GỢI Ý ĐỐI SOÁT AI                    -->
+      <!-- ======================================================== -->
+
+      <!-- Table: applications -->
+      <div class="erd-table" id="tbl_applications" style="left: 1140px; top: 80px;" data-table="applications">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">applications</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">job_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">candidate_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">resume_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">status</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">match_score</span></span><span class="col-type">float</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">is_tampered</span></span><span class="col-type">boolean</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">applied_at</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- Table: saved_jobs -->
+      <div class="erd-table" id="tbl_saved_jobs" style="left: 1140px; top: 410px;" data-table="saved_jobs">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">saved_jobs</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">candidate_id</span></span><span class="col-type">uuid [PK, FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">job_id</span></span><span class="col-type">uuid [PK, FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">created_at</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- Table: recommendation_feedback -->
+      <div class="erd-table" id="tbl_recommendation_feedback" style="left: 1140px; top: 580px;" data-table="recommendation_feedback">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">recommendation_feedback</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">candidate_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">job_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">resume_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">feedback_type</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">reason</span></span><span class="col-type">varchar(255)</span></div>
+        </div>
+      </div>
+
+      <!-- Table: resume_views_and_unlocks -->
+      <div class="erd-table" id="tbl_resume_views_and_unlocks" style="left: 1140px; top: 850px;" data-table="resume_views_and_unlocks">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">resume_views_and_unlocks</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">company_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">recruiter_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">candidate_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">resume_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">action_type</span></span><span class="col-type">varchar(50)</span></div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- CỘT 5: PHỎNG VẤN AI VOICE & KNOWLEDGE RAG               -->
+      <!-- ======================================================== -->
+
+      <!-- Table: interview_sessions -->
+      <div class="erd-table" id="tbl_interview_sessions" style="left: 1500px; top: 80px;" data-table="interview_sessions">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">interview_sessions</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">application_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">candidate_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">job_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">status</span></span><span class="col-type">varchar(50)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">overall_score</span></span><span class="col-type">float</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">summary_feedback</span></span><span class="col-type">text</span></div>
+        </div>
+      </div>
+
+      <!-- Table: interview_turns -->
+      <div class="erd-table" id="tbl_interview_turns" style="left: 1500px; top: 380px;" data-table="interview_turns">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">interview_turns</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">session_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">turn_index</span></span><span class="col-type">integer</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">question_text</span></span><span class="col-type">text</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">candidate_answer</span></span><span class="col-type">text</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">score</span></span><span class="col-type">float</span></div>
+        </div>
+      </div>
+
+      <!-- Table: chat_sessions -->
+      <div class="erd-table" id="tbl_chat_sessions" style="left: 1500px; top: 640px;" data-table="chat_sessions">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">chat_sessions</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">title</span></span><span class="col-type">varchar(255)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">created_at</span></span><span class="col-type">timestamp</span></div>
+        </div>
+      </div>
+
+      <!-- Table: chat_messages -->
+      <div class="erd-table" id="tbl_chat_messages" style="left: 1500px; top: 820px;" data-table="chat_messages">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">chat_messages</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M6.88 9.12C6.5 9.5 6.5 10.13 6.88 10.51C7.26 10.89 7.89 10.89 8.27 10.51L10.27 8.51C11.63 7.15 11.63 4.93 10.27 3.57C8.91 2.21 6.69 2.21 5.33 3.57L4.33 4.57C3.95 4.95 3.95 5.58 4.33 5.96C4.71 6.34 5.34 6.34 5.72 5.96L6.72 4.96C7.31 4.37 8.29 4.37 8.88 4.96C9.47 5.55 9.47 6.53 8.88 7.12L6.88 9.12ZM9.12 6.88C9.5 6.5 9.5 5.87 9.12 5.49C8.74 5.11 8.11 5.11 7.73 5.49L5.73 7.49C4.37 8.85 4.37 11.07 5.73 12.43C7.09 13.79 9.31 13.79 10.67 12.43L11.67 11.43C12.05 11.05 12.05 10.42 11.67 10.04C11.29 9.66 10.66 9.66 10.28 10.04L9.28 11.04C8.69 11.63 7.71 11.63 7.12 11.04C6.53 10.45 6.53 9.47 7.12 8.88L9.12 6.88Z" fill="#2563EB"/></svg></span><span class="col-name">session_id</span></span><span class="col-type">uuid [FK]</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">role</span></span><span class="col-type">varchar(20)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">content</span></span><span class="col-type">text</span></div>
+        </div>
+      </div>
+
+      <!-- Table: knowledge_chunks -->
+      <div class="erd-table" id="tbl_knowledge_chunks" style="left: 1500px; top: 1030px;" data-table="knowledge_chunks">
+        <div class="table-header">
+          <div class="table-title-box">
+            <span class="ide-icon"><svg width="14" height="14" viewBox="0 0 16 16"><rect x="1.5" y="2" width="13" height="12" rx="1.5" fill="#3b82f6" stroke="#2563eb" stroke-width="1"/><line x1="1.5" y1="5.5" x2="14.5" y2="5.5" stroke="#fff" stroke-width="1"/><line x1="6" y1="5.5" x2="6" y2="14" stroke="#fff" stroke-width="0.8" opacity="0.6"/><line x1="1.5" y1="9.5" x2="14.5" y2="9.5" stroke="#fff" stroke-width="0.8" opacity="0.6"/></svg></span>
+            <span class="table-title">knowledge_chunks</span>
+          </div>
+          <span class="table-type-badge">[table]</span>
+        </div>
+        <div class="table-body">
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="13" height="13" viewBox="0 0 16 16"><path d="M10.5 1.5C8.01 1.5 6 3.51 6 6C6 6.64 6.14 7.25 6.38 7.8L1.5 12.68V14.5H3.32L4.5 13.32V12H6V10.5L7.8 8.7C8.35 8.94 8.96 9.08 9.6 9.08C12.09 9.08 14.1 7.07 14.1 4.58C14.1 2.09 12.09 1.5 10.5 1.5ZM11.5 5C10.67 5 10 4.33 10 3.5C10 2.67 10.67 2 11.5 2C12.33 2 13 2.67 13 3.5C13 4.33 12.33 5 11.5 5Z" fill="#D97706" stroke="#B45309" stroke-width="0.5"/></svg></span><span class="col-name pk-col">id</span></span><span class="col-type">uuid</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">category</span></span><span class="col-type">varchar(100)</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">content</span></span><span class="col-type">text</span></div>
+          <div class="col-row"><span class="col-left"><span class="ide-icon"><svg width="12" height="12" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.5" fill="#94a3b8"/></svg></span><span class="col-name">embedding</span></span><span class="col-type">vector(768)</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="footerHint">
+    <span>Database Schema Diagram • DBeaver Compatible Standard • Clean Layout</span>
+  </div>
+
+  <script>
+    // TOÀN BỘ ĐƯỜNG DẪN ĐỊNH TUYẾN CHẠY THEO HÀNH LANG RÃNH (GUTTERS), KHÔNG BAO GIỜ BỊ BẢNG CHE KHUẤT
+    const relationships = [
+      // 1. users -> candidate_profiles (Cột 1 thẳng đứng)
+      { from: "users", to: "candidate_profiles", labelStart: "1", labelEnd: "1", pathType: "v_col1" },
+      
+      // 2. candidate_profiles -> notifications (Cột 1 thẳng đứng)
+      { from: "candidate_profiles", to: "notifications", labelStart: "1", labelEnd: "N", pathType: "v_col1" },
+
+      // 3. users (Cột 1) -> resumes (Cột 2: kề bên, chạy trực tiếp qua rãnh 1)
+      { from: "users", to: "resumes", labelStart: "1", labelEnd: "N", pathType: "h_adjacent" },
+
+      // 4. users (Cột 1) -> companies (Cột 3: chạy lên Hành lang đỉnh Top Highway y=54 rồi rẽ xuống, không chạm bảng Cột 2)
+      { from: "users", to: "companies", labelStart: "1", labelEnd: "N", pathType: "top_highway_users_company" },
+
+      // 5. resumes -> cv_builder_documents (Cột 2 thẳng đứng)
+      { from: "resumes", to: "cv_builder_documents", labelStart: "1", labelEnd: "N", pathType: "v_col2" },
+
+      // 6. companies -> recruitment_campaigns (Cột 3 thẳng đứng)
+      { from: "companies", to: "recruitment_campaigns", labelStart: "1", labelEnd: "N", pathType: "v_col3" },
+
+      // 7. recruitment_campaigns -> jobs (Cột 3 thẳng đứng)
+      { from: "recruitment_campaigns", to: "jobs", labelStart: "1", labelEnd: "N", pathType: "v_col3" },
+
+      // 8. companies -> jobs (Cột 3: chạy theo rãnh trái Gutter 2 x=750, hoàn toàn thoáng)
+      { from: "companies", to: "jobs", labelStart: "1", labelEnd: "N", pathType: "left_gutter_companies_jobs" },
+
+      // 9. jobs (Cột 3) -> applications (Cột 4 kề bên: chạy hoàn toàn trong Rãnh 3 x=1100, không có bảng nào ở rãnh)
+      { from: "jobs", to: "applications", labelStart: "1", labelEnd: "N", pathType: "gutter3_jobs_to_apps" },
+
+      // 10. resumes (Cột 2) -> applications (Cột 4: chạy lên Hành lang đỉnh Top Highway y=66 rồi rẽ xuống Cột 4)
+      { from: "resumes", to: "applications", labelStart: "1", labelEnd: "N", pathType: "top_highway_resumes_apps" },
+
+      // 11. jobs (Cột 3) -> saved_jobs (Cột 4 kề bên: chạy hoàn toàn trong Rãnh 3 x=1095)
+      { from: "jobs", to: "saved_jobs", labelStart: "1", labelEnd: "N", pathType: "gutter3_jobs_to_saved" },
+
+      // 12. jobs (Cột 3) -> recommendation_feedback (Cột 4 kề bên: chạy hoàn toàn trong Rãnh 3 x=1110)
+      { from: "jobs", to: "recommendation_feedback", labelStart: "1", labelEnd: "N", pathType: "gutter3_jobs_to_feedback" },
+
+      // 13. resumes (Cột 2) -> cv_builder_documents liên kết
+      { from: "cv_builder_documents", to: "recommendation_feedback", labelStart: "1", labelEnd: "N", pathType: "mid_channel_cv_feedback" },
+
+      // 14. applications (Cột 4) -> interview_sessions (Cột 5 kề bên: đi ngang trực tiếp qua Rãnh 4)
+      { from: "applications", to: "interview_sessions", labelStart: "1", labelEnd: "1", pathType: "h_adjacent" },
+
+      // 15. interview_sessions -> interview_turns (Cột 5 thẳng đứng)
+      { from: "interview_sessions", to: "interview_turns", labelStart: "1", labelEnd: "N", pathType: "v_col5" },
+
+      // 16. chat_sessions -> chat_messages (Cột 5 thẳng đứng)
+      { from: "chat_sessions", to: "chat_messages", labelStart: "1", labelEnd: "N", pathType: "v_col5" }
+    ];
+
+    let useOrthogonal = true;
+    let scale = 0.72;
+    let panX = 40;
+    let panY = 50;
+    let isDragging = false;
+    let startX = 0, startY = 0;
+    let showBanners = true;
+
+    const viewport = document.getElementById("viewport");
+    const canvas = document.getElementById("canvas");
+    const svgConnections = document.getElementById("svgConnections");
+    const toolbar = document.getElementById("toolbar");
+    const showToolbarBtn = document.getElementById("showToolbarBtn");
+    const footerHint = document.getElementById("footerHint");
+
+    function updateTransform() {
+      canvas.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function toggleBanners() {
+      showBanners = !showBanners;
+      document.querySelectorAll(".domain-column-banner").forEach(b => {
+        b.style.display = showBanners ? "flex" : "none";
+      });
+      document.getElementById("bannerToggleBtn").innerText = showBanners ? "Ẩn Tiêu Đề Cột" : "Hiện Tiêu Đề Cột";
+    }
+
+    // DRAW UNBLOCKED CONNECTIONS
+    function drawConnections() {
+      svgConnections.innerHTML = `
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#475569" />
+          </marker>
+          <marker id="arrowHighlight" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284c7" />
+          </marker>
+        </defs>
+      `;
+
+      relationships.forEach((rel, index) => {
+        const fromEl = document.getElementById("tbl_" + rel.from);
+        const toEl = document.getElementById("tbl_" + rel.to);
+        if (!fromEl || !toEl) return;
+
+        const fL = parseFloat(fromEl.style.left);
+        const fT = parseFloat(fromEl.style.top);
+        const fW = fromEl.offsetWidth;
+        const fH = fromEl.offsetHeight;
+
+        const tL = parseFloat(toEl.style.left);
+        const tT = parseFloat(toEl.style.top);
+        const tW = toEl.offsetWidth;
+        const tH = toEl.offsetHeight;
+
+        let pathD = "";
+        let lblStartX = 0, lblStartY = 0;
+        let lblEndX = 0, lblEndY = 0;
+
+        if (rel.pathType.startsWith("v_col")) {
+          const x = fL + fW / 2;
+          const y1 = fT + fH;
+          const y2 = tT;
+          pathD = `M ${x} ${y1} L ${x} ${y2}`;
+          lblStartX = x + 8; lblStartY = y1 + 14;
+          lblEndX = x + 8; lblEndY = y2 - 8;
+        } else if (rel.pathType === "h_adjacent") {
+          const x1 = fL + fW;
+          const y1 = fT + 60;
+          const x2 = tL;
+          const y2 = tT + 60;
+          pathD = `M ${x1} ${y1} L ${x2} ${y2}`;
+          lblStartX = x1 + 8; lblStartY = y1 - 6;
+          lblEndX = x2 - 14; lblEndY = y2 - 6;
+        } else if (rel.pathType === "top_highway_users_company") {
+          const x1 = fL + fW;
+          const y1 = fT + 30;
+          const ranh1 = fL + fW + 20;
+          const highwayY = 54;
+          const ranh2 = tL - 25;
+          const x2 = tL;
+          const y2 = tT + 40;
+          pathD = `M ${x1} ${y1} L ${ranh1} ${y1} L ${ranh1} ${highwayY} L ${ranh2} ${highwayY} L ${ranh2} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 6; lblStartY = y1 - 5;
+          lblEndX = x2 - 14; lblEndY = y2 - 5;
+        } else if (rel.pathType === "top_highway_resumes_apps") {
+          const x1 = fL + fW;
+          const y1 = fT + 30;
+          const ranh2 = fL + fW + 20;
+          const highwayY = 66;
+          const ranh3 = tL - 20;
+          const x2 = tL;
+          const y2 = tT + 40;
+          pathD = `M ${x1} ${y1} L ${ranh2} ${y1} L ${ranh2} ${highwayY} L ${ranh3} ${highwayY} L ${ranh3} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 6; lblStartY = y1 - 5;
+          lblEndX = x2 - 14; lblEndY = y2 - 5;
+        } else if (rel.pathType === "left_gutter_companies_jobs") {
+          const x1 = fL;
+          const y1 = fT + 80;
+          const gutterX = fL - 28;
+          const x2 = tL;
+          const y2 = tT + 50;
+          pathD = `M ${x1} ${y1} L ${gutterX} ${y1} L ${gutterX} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 - 16; lblStartY = y1 - 6;
+          lblEndX = x2 - 16; lblEndY = y2 - 6;
+        } else if (rel.pathType === "gutter3_jobs_to_apps") {
+          const x1 = fL + fW;
+          const y1 = fT + 50;
+          const gutterX = 1095;
+          const x2 = tL;
+          const y2 = tT + 80;
+          pathD = `M ${x1} ${y1} L ${gutterX} ${y1} L ${gutterX} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 8; lblStartY = y1 - 6;
+          lblEndX = x2 - 14; lblEndY = y2 - 6;
+        } else if (rel.pathType === "gutter3_jobs_to_saved") {
+          const x1 = fL + fW;
+          const y1 = fT + 90;
+          const gutterX = 1080;
+          const x2 = tL;
+          const y2 = tT + 50;
+          pathD = `M ${x1} ${y1} L ${gutterX} ${y1} L ${gutterX} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 8; lblStartY = y1 - 6;
+          lblEndX = x2 - 14; lblEndY = y2 - 6;
+        } else if (rel.pathType === "gutter3_jobs_to_feedback") {
+          const x1 = fL + fW;
+          const y1 = fT + 130;
+          const gutterX = 1105;
+          const x2 = tL;
+          const y2 = tT + 50;
+          pathD = `M ${x1} ${y1} L ${gutterX} ${y1} L ${gutterX} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 8; lblStartY = y1 - 6;
+          lblEndX = x2 - 14; lblEndY = y2 - 6;
+        } else if (rel.pathType === "mid_channel_cv_feedback") {
+          const x1 = fL + fW;
+          const y1 = fT + 50;
+          const channelY = 360;
+          const gutter3 = 1115;
+          const x2 = tL;
+          const y2 = tT + 80;
+          pathD = `M ${x1} ${y1} L ${x1 + 15} ${y1} L ${x1 + 15} ${channelY} L ${gutter3} ${channelY} L ${gutter3} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 8; lblStartY = y1 - 6;
+          lblEndX = x2 - 14; lblEndY = y2 - 6;
+        } else {
+          const x1 = fL + fW;
+          const y1 = fT + 50;
+          const x2 = tL;
+          const y2 = tT + 50;
+          const midX = (x1 + x2) / 2;
+          pathD = `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+          lblStartX = x1 + 8; lblStartY = y1 - 6;
+          lblEndX = x2 - 14; lblEndY = y2 - 6;
+        }
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", pathD);
+        path.setAttribute("class", "connector");
+        path.setAttribute("marker-end", "url(#arrow)");
+        path.setAttribute("data-from", rel.from);
+        path.setAttribute("data-to", rel.to);
+        path.id = "conn_" + index;
+        svgConnections.appendChild(path);
+
+        const textStart = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        textStart.setAttribute("x", lblStartX);
+        textStart.setAttribute("y", lblStartY);
+        textStart.setAttribute("class", "rel-label");
+        textStart.setAttribute("data-conn", "conn_" + index);
+        textStart.textContent = rel.labelStart;
+        svgConnections.appendChild(textStart);
+
+        const textEnd = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        textEnd.setAttribute("x", lblEndX);
+        textEnd.setAttribute("y", lblEndY);
+        textEnd.setAttribute("class", "rel-label");
+        textEnd.setAttribute("data-conn", "conn_" + index);
+        textEnd.textContent = rel.labelEnd;
+        svgConnections.appendChild(textEnd);
+      });
+    }
+
+    // INTERACTIVE HOVER FOCUS
+    const tables = document.querySelectorAll(".erd-table");
+    tables.forEach(tbl => {
+      const tblName = tbl.getAttribute("data-table");
+
+      tbl.addEventListener("mouseenter", () => {
+        tables.forEach(t => t.classList.add("dimmed"));
+        tbl.classList.remove("dimmed");
+
+        document.querySelectorAll("path.connector").forEach(p => {
+          const from = p.getAttribute("data-from");
+          const to = p.getAttribute("data-to");
+          const pId = p.id;
+          if (from === tblName || to === tblName) {
+            p.classList.add("highlight");
+            p.classList.remove("dimmed");
+            p.setAttribute("marker-end", "url(#arrowHighlight)");
+            document.querySelectorAll(`text.rel-label[data-conn="${pId}"]`).forEach(t => t.classList.add("highlight"));
+
+            const otherName = from === tblName ? to : from;
+            const otherEl = document.getElementById("tbl_" + otherName);
+            if (otherEl) otherEl.classList.remove("dimmed");
+          } else {
+            p.classList.add("dimmed");
+          }
+        });
+      });
+
+      tbl.addEventListener("mouseleave", () => {
+        tables.forEach(t => t.classList.remove("dimmed"));
+        document.querySelectorAll("path.connector").forEach(p => {
+          p.classList.remove("highlight", "dimmed");
+          p.setAttribute("marker-end", "url(#arrow)");
+        });
+        document.querySelectorAll("text.rel-label").forEach(t => t.classList.remove("highlight"));
+      });
+    });
+
+    // PAN & ZOOM
+    viewport.addEventListener("mousedown", (e) => {
+      if (e.target.closest(".erd-table") || e.target.closest("#toolbar") || e.target.closest("#showToolbarBtn")) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.07;
+      const oldScale = scale;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 1.8);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.4);
+      }
+      const rect = viewport.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      panX = mouseX - (mouseX - panX) * (scale / oldScale);
+      panY = mouseY - (mouseY - panY) * (scale / oldScale);
+      updateTransform();
+    });
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.15, 1.8);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.15, 0.4);
+      updateTransform();
+    }
+
+    function fitToScreen() {
+      const vW = window.innerWidth;
+      const vH = window.innerHeight;
+      const cW = 1820;
+      const cH = 1200;
+      scale = Math.min((vW - 60) / cW, (vH - 80) / cH);
+      panX = (vW - cW * scale) / 2;
+      panY = 40;
+      updateTransform();
+    }
+
+    function resetView() {
+      fitToScreen();
+    }
+
+    // SCREENSHOT MODE
+    function enterScreenshotMode() {
+      toolbar.classList.add("hidden");
+      footerHint.style.display = "none";
+      showToolbarBtn.style.display = "block";
+      fitToScreen();
+    }
+
+    function exitScreenshotMode() {
+      toolbar.classList.remove("hidden");
+      footerHint.style.display = "flex";
+      showToolbarBtn.style.display = "none";
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        exitScreenshotMode();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      fitToScreen();
+      drawConnections();
+    });
+
+    window.addEventListener("resize", () => {
+      fitToScreen();
+      drawConnections();
+    });
+  </script>
+</body>
+</html>

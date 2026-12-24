@@ -1,0 +1,22 @@
+[project]
+name = "smarthire-hanoi"
+version = "0.1.0"
+description = "Hệ thống tuyển dụng thông minh tích hợp sàng lọc CV và trợ lý phỏng vấn trực tuyến cho nhân lực CNTT tại Hà Nội"
+requires-python = ">=3.11"
+
+[tool.pyrefly]
+python-interpreter-path = ".venv/Scripts/python.exe"
+search-path = [
+    "."
+]
+site-package-path = [
+    ".venv/Lib/site-packages"
+]
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"
+extraPaths = [
+    ".",
+    ".venv/Lib/site-packages"
+]
