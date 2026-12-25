@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import Navbar from "@/components/Navbar";
@@ -90,7 +90,7 @@ function formatSalary(job: CompanyJobItem): string {
   return `Từ ${job.salary_min} triệu`;
 }
 
-export default function CompanyDetailPage() {
+function CompanyDetailContent() {
   const params = useParams();
   const companyId = typeof params?.id === "string" ? params.id : Array.isArray(params?.id) ? params.id[0] : "";
 
@@ -524,5 +524,23 @@ export default function CompanyDetailPage() {
 
       <Footer />
     </div>
+  );
+}
+
+export default function CompanyDetailPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+          <Navbar />
+          <main className="flex-1 flex items-center justify-center">
+            <div className="w-8 h-8 border-4 border-emerald-600 border-t-transparent rounded-full animate-spin" />
+          </main>
+          <Footer />
+        </div>
+      }
+    >
+      <CompanyDetailContent />
+    </Suspense>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import FloatingChatWidget from "@/components/FloatingChatWidget";
@@ -34,8 +35,10 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col relative" suppressHydrationWarning>
         <Script src="https://accounts.google.com/gsi/client" strategy="afterInteractive" />
         {children}
-        <FloatingMessageWidget />
-        <FloatingChatWidget />
+        <Suspense fallback={null}>
+          <FloatingMessageWidget />
+          <FloatingChatWidget />
+        </Suspense>
       </body>
     </html>
   );
